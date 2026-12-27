@@ -1,0 +1,130 @@
+diff --git a/direct3d/models/sparse_atten.py b/direct3d/models/sparse_atten.py
+index 625d87a..cf0ecbb 100644
+--- a/direct3d/models/sparse_atten.py
++++ b/direct3d/models/sparse_atten.py
+@@ -1,8 +1,8 @@
+ import math
+ 
+-import flash_attn
+ import torch
+ from torch import nn
++from torch.nn import functional as F
+ 
+ # Per-token operations run over at most this many tokens at a time. Large sparse grids reach
+ # 150k tokens, and their full-size fp32 / MLP temporaries would otherwise take several GiB.
+@@ -27,23 +27,41 @@ def chunked(fn, x, *others, chunk=TOKEN_CHUNK):
+     return out
+ 
+ 
++def _sdpa(q, k, v):
++    # [B, N, H, D] -> [B, N, H, D]
++    k, v = k.transpose(1, 2), v.transpose(1, 2)
++    step = max(1, 2**25 // k.shape[2])
++    out = [F.scaled_dot_product_attention(part, k, v) for part in q.transpose(1, 2).split(step, dim=2)]
++    return torch.cat(out, dim=2).transpose(1, 2)
++
++
++def _windowed_attention(qkv, seq_lens):
++    # qkv: [M, 3, H, C], ayni uzunluktaki pencereler birlikte batch'lenir
++    device = qkv.device
++    lens = torch.tensor(seq_lens, device=device)
++    starts = torch.cumsum(lens, 0) - lens
++    out = torch.empty_like(qkv[:, 0])
++    for n in sorted(set(seq_lens)):
++        first = starts[lens == n]
++        for part in first.split(max(1, TOKEN_CHUNK // n)):
++            idx = (part[:, None] + torch.arange(n, device=device)).reshape(-1)
++            g = qkv[idx].reshape(len(part), n, *qkv.shape[1:])
++            out[idx] = _sdpa(g[:, :, 0], g[:, :, 1], g[:, :, 2]).flatten(0, 1)
++    return out
++
++
+ def sparse_scaled_dot_product_attention(q, kv, layout, layout_kv=None):
+-    device = q.device
+-    q_seqlen = [layout[i].stop - layout[i].start for i in range(len(layout))]
+-    cu_seqlens_q = (
+-        torch.cat([torch.tensor([0]), torch.cumsum(torch.tensor(q_seqlen), dim=0)]).int().to(device)
+-    )
++    # q: [M, H, D], kv: [N, 2, H, D] veya [B, N, 2, H, D]
+     if layout_kv is None:
+-        kv_seqlen = [kv.shape[1]] * kv.shape[0]
++        n = kv.shape[1]
++        layout_kv = [slice(i * n, (i + 1) * n) for i in range(kv.shape[0])]
+         kv = kv.flatten(0, 1)
+-    else:
+-        kv_seqlen = [part.stop - part.start for part in layout_kv]
+-    cu_seqlens_kv = (
+-        torch.cat([torch.tensor([0]), torch.cumsum(torch.tensor(kv_seqlen), dim=0)]).int().to(device)
+-    )
+-    out = flash_attn.flash_attn_varlen_kvpacked_func(
+-        q, kv, cu_seqlens_q, cu_seqlens_kv, max(q_seqlen), max(kv_seqlen)
+-    )
++    out = torch.empty_like(q)
++    for sq, skv in zip(layout, layout_kv):
++        k, v = kv[skv][None, :, 0], kv[skv][None, :, 1]
++        for a in range(sq.start, sq.stop, TOKEN_CHUNK):
++            b = min(a + TOKEN_CHUNK, sq.stop)
++            out[a:b] = _sdpa(q[None, a:b], k, v)[0]
+     return out.reshape(q.shape[0], -1)
+ 
+ 
+@@ -81,19 +99,7 @@ def sparse_windowed_scaled_dot_product_self_attention(qkv, window_size, partitio
+     # qkv may be a strided view (half of the heads): the gather makes the packed copy flash-attn needs.
+     qkv_feats = qkv[fwd_indices].contiguous()  # [M, 3, H, C]
+ 
+-    if all(seq_len == window_size for seq_len in seq_lens):
+-        B = len(seq_lens)
+-        N = window_size
+-        qkv_feats = qkv_feats.reshape(B, N, 3, H, C)
+-        out = flash_attn.flash_attn_qkvpacked_func(qkv_feats)  # [B, N, H, C]
+-        out = out.reshape(B * N, H, C)  # [M, H, C]
+-    else:
+-        cu_seqlens = (
+-            torch.cat([torch.tensor([0]), torch.cumsum(torch.tensor(seq_lens), dim=0)], dim=0)
+-            .to(qkv.device)
+-            .int()
+-        )
+-        out = flash_attn.flash_attn_varlen_qkvpacked_func(qkv_feats, cu_seqlens, max(seq_lens))  # [M, H, C]
++    out = _windowed_attention(qkv_feats, seq_lens)  # [M, H, C]
+ 
+     out = out[bwd_indices]  # [T, H, C]
+ 
+diff --git a/third_party/build_info.py b/third_party/build_info.py
+index 04266a3..d3bb9ed 100644
+--- a/third_party/build_info.py
++++ b/third_party/build_info.py
+@@ -11,7 +11,7 @@ import torch
+ def build_tag():
+     torch_version = ".".join(torch.__version__.split("+")[0].split(".")[:2])
+     cuda = (torch.version.cuda or "").replace(".", "")
+-    return f"torch{torch_version}.cu{cuda}"
++    return f"torch{torch_version}.cu{cuda}" if cuda else f"torch{torch_version}.hip"
+ 
+ 
+ def wheel_version(base):
+diff --git a/third_party/build_wheels.py b/third_party/build_wheels.py
+index 9a5a2c0..c78791c 100644
+--- a/third_party/build_wheels.py
++++ b/third_party/build_wheels.py
+@@ -48,7 +48,7 @@ def main():
+     out = HERE.parent / "wheels" / platform
+     out.mkdir(parents=True, exist_ok=True)
+     env = dict(os.environ)
+-    env.setdefault("TORCH_CUDA_ARCH_LIST", default_arch_list())
++    env.setdefault("TORCH_CUDA_ARCH_LIST", env.get("TORCH_CUDA_ARCH_LIST") or default_arch_list())
+     print(f"torch {torch.__version__}, CUDA {torch.version.cuda}, archs {env['TORCH_CUDA_ARCH_LIST']}", flush=True)
+     # Build from a copy so the source folders stay free of build/ and egg-info/ output.
+     with tempfile.TemporaryDirectory() as tmp:
+diff --git a/third_party/voxelization/src/voxel_kernel.cu b/third_party/voxelization/src/voxel_kernel.cu
+index 94609ba..3280ad1 100644
+--- a/third_party/voxelization/src/voxel_kernel.cu
++++ b/third_party/voxelization/src/voxel_kernel.cu
+@@ -126,7 +126,7 @@ __device__ void updateSDF(Triangle t, bool* voxel, const int DIM, const float th
+     for (int i = iMin; i <= iMax; ++i) {
+         for (int j = jMin; j <= jMax; ++j) {
+             for (int k = kMin; k <= kMax; ++k) {
+-                Point3D queryPoint = {(float)i/(DIM-1) - 0.5, (float)j/(DIM-1) - 0.5, (float)k/(DIM-1) -0.5};
++                Point3D queryPoint = {(float)i/(DIM-1) - 0.5f, (float)j/(DIM-1) - 0.5f, (float)k/(DIM-1) -0.5f};
+                 bool insect=triangleIntersectsCube(t,queryPoint,DIM);
+                 if (insect){
+                     uint32_t idx = static_cast<uint32_t>(i) * DIM * DIM + j * DIM + k;
