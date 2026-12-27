@@ -442,7 +442,7 @@
    "widgets_values": [
     0,
     "fixed",
-    100,
+    70,
     5.0,
     4096,
     "foreground is white (RemoveBackground)",
@@ -451,7 +451,7 @@
    "widgets_values_named": {
     "seed": 0,
     "control_after_generate": "fixed",
-    "steps": 100,
+    "steps": 70,
     "guidance_scale": 5.0,
     "num_latents": 4096,
     "mask_mode": "foreground is white (RemoveBackground)",
@@ -730,11 +730,11 @@
     }
    ],
    "widgets_values": [
-    "1536",
+    "1024",
     "512",
     2026,
     "fixed",
-    20,
+    15,
     4.0,
     2000000,
     150000,
@@ -742,11 +742,11 @@
     2.0
    ],
    "widgets_values_named": {
-    "resolution": "1536",
+    "resolution": "1024",
     "start_from": "512",
     "seed": 2026,
     "control_after_generate": "fixed",
-    "steps": 20,
+    "steps": 15,
     "guidance_scale": 4.0,
     "target_faces": 2000000,
     "max_tokens": 150000,
@@ -891,7 +891,7 @@
    "inputs": [],
    "outputs": [],
    "widgets_values": [
-    "# Image to 3D on AMD (ROCm, Windows)\n\n**VecShape → Direct3D-V3 → back-detail merge**\n\n## How to use\n1. Load a **Front view** image (plain background, one object). This is the only required image.\n2. Optional views must show the same object in the same pose, exactly from that side.\n3. Press **Run** and check PREVIEW 1 and 2.\n\n## Settings\n- **Back detail** node: `strength` = transfer strength, `sharpness` = sharpening. It adds VecShape relief to the back of the Direct3D-V3 mesh.\n- Each extra view adds roughly one more Direct3D-V3 pass.\n- If you run out of VRAM, lower the VecShape decode resolution or use Direct3D-V3 at 1024.\n\n## Requirements\n- Tested on one machine only: **RX 9070 XT 16 GB, Windows 11, ROCm**. Other hardware is untested.\n- [VecShape AMD nodes](https://github.com/DohmBoy64Bit/VecShape-ComfyUI-nodes-AMD)\n- [Direct3D-V3 nodes](https://github.com/visualbruno/ComfyUI-Direct3D-V3) (need the AMD patch on ROCm)\n- Back-detail, image-loader and VRAM nodes from this repository\n- BiRefNet weights\n\n## Licenses\nEach model has its own license (including Meta's DINOv3 license among others). Check them before commercial use. No weights are included here."
+    "# Image to 3D on AMD (ROCm, Windows)\n\n**VecShape → Direct3D-V3 → back-detail merge**\n\n## How to use\n1. Load a **Front view** image (plain background, one object). This is the only required image.\n2. Optional views must show the same object in the same pose, exactly from that side.\n3. Press **Run** and check PREVIEW 1 and 2.\n\n## Settings\n- **Back detail** node: `strength` = transfer strength, `sharpness` = sharpening. It adds VecShape relief to the back of the Direct3D-V3 mesh.\n- Each extra view adds roughly one more Direct3D-V3 pass.\n- If you run out of VRAM, lower the VecShape decode resolution or keep Direct3D-V3 at 1024.\n\n- Defaults: VecShape 70 steps, Direct3D-V3 1024 at 15 steps. For more detail set Direct3D-V3 `resolution` to 1536; it takes **much longer**.\n\n## Requirements\n- Tested on one machine only: **RX 9070 XT 16 GB, Windows 11, ROCm**. Other hardware is untested.\n- [VecShape AMD nodes](https://github.com/DohmBoy64Bit/VecShape-ComfyUI-nodes-AMD)\n- [Direct3D-V3 nodes](https://github.com/visualbruno/ComfyUI-Direct3D-V3) (need the AMD patch on ROCm)\n- Back-detail, image-loader and VRAM nodes from this repository\n- BiRefNet weights\n\n## Licenses\nEach model has its own license (including Meta's DINOv3 license among others). Check them before commercial use. No weights are included here."
    ],
    "color": "#432",
    "bgcolor": "#653"
