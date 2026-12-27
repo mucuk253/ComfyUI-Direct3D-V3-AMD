@@ -1,8 +1,8 @@
-ComfyUI Direct3D-V3 AMD
+#ComfyUI Direct3D-V3 AMD
 
-Image to 3D (geometry only) on AMD GPUs: VecShape → Direct3D-V3 → back-detail merge.
+Image to 3D (geometry only) on AMD GPUs: **VecShape → Direct3D-V3 → back-detail merge**.
 
-Status
+##Status
 
 Developed on a single machine: RX 9070 XT 16 GB, Windows 11, PyTorch 2.14.0+rocm10.1.0. Other hardware is untested. This packaged, English version has not yet been run end to end inside ComfyUI. Treat it as experimental.
 
@@ -12,7 +12,7 @@ The workflow uses VecShape at 70 steps and Direct3D-V3 at 1024 resolution with 1
 
 For finer detail, set resolution to 1536 in the Direct3D-V3 refine node. It takes much longer (on the RX 9070 XT the 1536 stage alone took about 5.5 minutes even at 8 steps) and needs more VRAM.
 
-Nodes
+##Nodes
 Optional Image + Mask: reference views that may stay (none).
 Free VRAM: unloads models between stages.
 Back Detail Merge: adds and sharpens coarse-mesh relief on the back side.
