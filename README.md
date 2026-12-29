@@ -4,7 +4,7 @@ Image to 3D (geometry only) on AMD GPUs: **VecShape → Direct3D-V3 → back-det
 
 ## Status
 
-Developed on a single machine: RX 9070 XT 16 GB, Windows 11, PyTorch 2.14.0+rocm10.1.0. Other hardware is untested. This packaged, English version has not yet been run end to end inside ComfyUI. Treat it as experimental.
+Developed on a single machine: RX 9070 XT 16 GB, Windows 11, PyTorch 2.14.0+rocm10.1.0. Other hardware is untested. This packaged version has been run end to end in ComfyUI on the machine above.
 
 ## Default settings and more detail
 
