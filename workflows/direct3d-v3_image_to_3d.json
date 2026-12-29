@@ -578,8 +578,7 @@
      "name": "MESH",
      "type": "MESH",
      "links": [
-      16,
-      29
+      16
      ]
     }
    ]
@@ -790,54 +789,6 @@
    ]
   },
   {
-   "id": 16,
-   "type": "A3DBackDetail",
-   "pos": [
-    1560,
-    1272
-   ],
-   "size": [
-    360,
-    136
-   ],
-   "flags": {},
-   "order": 15,
-   "mode": 0,
-   "title": "Back detail (VecShape + Direct3D)",
-   "properties": {
-    "Node name for S&R": "A3DBackDetail"
-   },
-   "inputs": [
-    {
-     "name": "coarse",
-     "type": "MESH",
-     "link": 29
-    },
-    {
-     "name": "refined",
-     "type": "MESH",
-     "link": 30
-    }
-   ],
-   "outputs": [
-    {
-     "name": "MESH",
-     "type": "MESH",
-     "links": [
-      31
-     ]
-    }
-   ],
-   "widgets_values": [
-    1.0,
-    0.6
-   ],
-   "widgets_values_named": {
-    "strength": 1.0,
-    "sharpness": 0.6
-   }
-  },
-  {
    "id": 17,
    "type": "SaveGLB",
    "pos": [
@@ -851,7 +802,7 @@
    "flags": {},
    "order": 16,
    "mode": 0,
-   "title": "PREVIEW 2: Direct3D-V3 + back detail",
+   "title": "PREVIEW 2: Direct3D-V3",
    "properties": {
     "Node name for S&R": "SaveGLB"
    },
@@ -859,16 +810,16 @@
     {
      "name": "mesh",
      "type": "MESH",
-     "link": 31
+     "link": 30
     }
    ],
    "outputs": [],
    "widgets_values": [
-    "pipeline/3_arka",
+    "pipeline/2_final",
     ""
    ],
    "widgets_values_named": {
-    "filename_prefix": "pipeline/3_arka",
+    "filename_prefix": "pipeline/2_final",
     "image": ""
    }
   },
@@ -891,7 +842,7 @@
    "inputs": [],
    "outputs": [],
    "widgets_values": [
-    "# Image to 3D on AMD (ROCm, Windows)\n\n**VecShape → Direct3D-V3 → back-detail merge**\n\n## How to use\n1. Load a **Front view** image (plain background, one object). This is the only required image.\n2. Optional views must show the same object in the same pose, exactly from that side.\n3. Press **Run** and check PREVIEW 1 and 2.\n\n## Settings\n- **Back detail** node: `strength` = transfer strength, `sharpness` = sharpening. It adds VecShape relief to the back of the Direct3D-V3 mesh.\n- Each extra view adds roughly one more Direct3D-V3 pass.\n- If you run out of VRAM, lower the VecShape decode resolution or keep Direct3D-V3 at 1024.\n\n- Defaults: VecShape 70 steps, Direct3D-V3 1024 at 15 steps. For more detail set Direct3D-V3 `resolution` to 1536; it takes **much longer**.\n\n## Requirements\n- Tested on one machine only: **RX 9070 XT 16 GB, Windows 11, ROCm**. Other hardware is untested.\n- [VecShape AMD nodes](https://github.com/DohmBoy64Bit/VecShape-ComfyUI-nodes-AMD)\n- [Direct3D-V3 nodes](https://github.com/visualbruno/ComfyUI-Direct3D-V3) (need the AMD patch on ROCm)\n- Back-detail, image-loader and VRAM nodes from this repository\n- BiRefNet weights\n\n## Licenses\nEach model has its own license (including Meta's DINOv3 license among others). Check them before commercial use. No weights are included here."
+    "# Image to 3D on AMD (ROCm, Windows)\n\n**VecShape → Direct3D-V3**\n\n## How to use\n1. Load a **Front view** image (plain background, one object). This is the only required image.\n2. Optional views must show the same object in the same pose, exactly from that side.\n3. Press **Run** and check PREVIEW 1 and 2.\n\n## Settings\n- Each extra view adds roughly one more Direct3D-V3 pass.\n- If you run out of VRAM, lower the VecShape decode resolution or keep Direct3D-V3 at 1024.\n\n- Defaults: VecShape 70 steps, Direct3D-V3 1024 at 15 steps. For more detail set Direct3D-V3 `resolution` to 1536; it takes **much longer**.\n\n## Requirements\n- Tested on one machine only: **RX 9070 XT 16 GB, Windows 11, ROCm**. Other hardware is untested.\n- [VecShape AMD nodes](https://github.com/DohmBoy64Bit/VecShape-ComfyUI-nodes-AMD)\n- [Direct3D-V3 nodes](https://github.com/visualbruno/ComfyUI-Direct3D-V3) (need the AMD patch on ROCm)\n- Image-loader and VRAM nodes from this repository\n- BiRefNet weights\n\n## Licenses\nEach model has its own license (including Meta's DINOv3 license among others). Check them before commercial use. No weights are included here."
    ],
    "color": "#432",
    "bgcolor": "#653"
@@ -1123,24 +1074,8 @@
    "MESH"
   ],
   [
-   29,
-   12,
-   0,
-   16,
-   0,
-   "MESH"
-  ],
-  [
    30,
    15,
-   0,
-   16,
-   1,
-   "MESH"
-  ],
-  [
-   31,
-   16,
    0,
    17,
    0,
@@ -1176,7 +1111,7 @@
   },
   {
    "id": 3,
-   "title": "2) Direct3D-V3: refinement + back detail",
+   "title": "2) Direct3D-V3: refinement",
    "bounding": [
     1530,
     0,
