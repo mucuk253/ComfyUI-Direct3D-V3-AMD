@@ -1,10 +1,10 @@
 # ComfyUI Direct3D-V3 AMD
 
-Image to 3D (geometry only) on AMD GPUs: **VecShape → Direct3D-V3 → back-detail merge**.
+Image to 3D (geometry only) on AMD GPUs: **VecShape → Direct3D-V3**.
 
 ## Status
 
-Developed on a single machine: RX 9070 XT 16 GB, Windows 11, PyTorch 2.14.0+rocm10.1.0. Other hardware is untested. This packaged version has been run end to end in ComfyUI on the machine above.
+Developed on a single machine: RX 9070 XT 16 GB, Windows 11, PyTorch 2.14.0+rocm10.1.0. Other hardware is untested. This packaged, English version has not yet been run end to end inside ComfyUI. Treat it as experimental.
 
 ## Default settings and more detail
 
@@ -16,7 +16,6 @@ For finer detail, set resolution to 1536 in the Direct3D-V3 refine node. It take
 
 - **Optional Image + Mask:** reference views that may stay (none).
 - **Free VRAM:** unloads models between stages.
-- **Back Detail Merge:** adds and sharpens coarse-mesh relief on the back side.
 
 ## Install
 
@@ -38,7 +37,6 @@ git checkout e83a652b2301052b7113f83fd037c57f883fed78
 git apply ..\ComfyUI-Direct3D-V3-AMD\patches\direct3d-v3-amd.patch
 pip install -r requirements.txt
 ..\ComfyUI-Direct3D-V3-AMD\patches\build_windows.bat
-pip install -r ..\ComfyUI-Direct3D-V3-AMD\requirements.txt
 ```
 
 5. Put `birefnet.safetensors` in `models/background_removal`.
