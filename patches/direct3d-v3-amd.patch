@@ -25,7 +25,7 @@ index 625d87a..cf0ecbb 100644
 +
 +
 +def _windowed_attention(qkv, seq_lens):
-+    # qkv: [M, 3, H, C], ayni uzunluktaki pencereler birlikte batch'lenir
++    # qkv: [M, 3, H, C], windows of equal length are batched together
 +    device = qkv.device
 +    lens = torch.tensor(seq_lens, device=device)
 +    starts = torch.cumsum(lens, 0) - lens
