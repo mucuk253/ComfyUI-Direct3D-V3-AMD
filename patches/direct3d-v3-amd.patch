@@ -45,7 +45,7 @@ index 625d87a..cf0ecbb 100644
 -    cu_seqlens_q = (
 -        torch.cat([torch.tensor([0]), torch.cumsum(torch.tensor(q_seqlen), dim=0)]).int().to(device)
 -    )
-+    # q: [M, H, D], kv: [N, 2, H, D] veya [B, N, 2, H, D]
++    # q: [M, H, D], kv: [N, 2, H, D] or [B, N, 2, H, D]
      if layout_kv is None:
 -        kv_seqlen = [kv.shape[1]] * kv.shape[0]
 +        n = kv.shape[1]
