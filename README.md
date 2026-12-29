@@ -2,6 +2,10 @@
 
 Image to 3D (geometry only) on AMD GPUs: **VecShape → Direct3D-V3**.
 
+![VecShape vs Direct3D-V3 comparison](comparison.jpg)
+
+*Same input image. Right: VecShape coarse mesh. Left: after Direct3D-V3 refinement (normal view).*
+
 ## Status
 
 Developed on a single machine: RX 9070 XT 16 GB, Windows 11, PyTorch 2.14.0+rocm10.1.0. Other hardware is untested. This packaged, English version has not yet been run end to end inside ComfyUI. Treat it as experimental.
